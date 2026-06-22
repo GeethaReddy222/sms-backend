@@ -1,6 +1,7 @@
 package com.sms.service;
 
 import org.springframework.beans.factory.annotation.Autowired;
+
 import org.springframework.stereotype.Service;
 
 import com.sms.dto.LoginRequest;
@@ -14,22 +15,36 @@ public class UserServiceImpl implements UserService {
     private final UserRepository userRepository;
 
     @Autowired
-    public UserServiceImpl(UserRepository userRepository) {
+    public UserServiceImpl(
+            UserRepository userRepository) {
+
         this.userRepository = userRepository;
     }
 
     @Override
-    public String register(RegisterRequest request) {
+    public String register(
+            RegisterRequest request) {
 
-        if (userRepository.existsByEmail(request.getEmail())) {
-            throw new RuntimeException("Email already exists");
+        if (userRepository.existsByEmail(
+                request.getEmail())) {
+
+            throw new RuntimeException(
+                    "Email already exists");
         }
 
         User user = new User();
-        user.setFullName(request.getFullName());
-        user.setEmail(request.getEmail());
-        user.setPassword(request.getPassword());
-        user.setRole(request.getRole());
+
+        user.setFullName(
+                request.getFullName());
+
+        user.setEmail(
+                request.getEmail());
+
+        user.setPassword(
+                request.getPassword());
+
+        user.setRole(
+                request.getRole());
 
         userRepository.save(user);
 
@@ -37,20 +52,31 @@ public class UserServiceImpl implements UserService {
     }
 
     @Override
-    public User login(LoginRequest request) {
-        
-        // Find user by email
-        User user = userRepository.findByEmail(request.getEmail())
-                .orElseThrow(() -> new RuntimeException("Invalid email or password"));
+    public User login(
+            LoginRequest request) {
 
-        // Check password (In production, use password encoder)
-        if (!user.getPassword().equals(request.getPassword())) {
-            throw new RuntimeException("Invalid email or password");
+        // Check whether user exists
+
+        User user = userRepository
+                .findByEmail(
+                        request.getEmail())
+                .orElseThrow(() ->
+                        new RuntimeException(
+                                "User doesn't exist. Please register first"));
+
+        // Check password
+
+        if (!user.getPassword()
+                .equals(request.getPassword())) {
+
+            throw new RuntimeException(
+                    "Invalid password");
         }
 
-        // Return the user object directly (without password)
-        user.setPassword(null); // Remove password before sending response
-        
+        // Remove password before sending response
+
+        user.setPassword(null);
+
         return user;
     }
 }

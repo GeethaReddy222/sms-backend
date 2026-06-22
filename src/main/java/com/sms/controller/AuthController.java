@@ -22,14 +22,38 @@ public class AuthController {
     }
 
     @PostMapping("/register")
-    public ResponseEntity<String> register(@RequestBody RegisterRequest request) {
-        String response = userService.register(request);
-        return ResponseEntity.ok(response);
+    public ResponseEntity<String> register(
+            @RequestBody RegisterRequest request) {
+
+        try {
+
+            String response = userService.register(request);
+
+            return ResponseEntity.ok(response);
+
+        } catch (RuntimeException e) {
+
+            return ResponseEntity
+                    .badRequest()
+                    .body(e.getMessage());
+        }
     }
 
     @PostMapping("/login")
-    public ResponseEntity<?> login(@RequestBody LoginRequest request) {
-        User user = userService.login(request);
-        return ResponseEntity.ok(user);
+    public ResponseEntity<?> login(
+            @RequestBody LoginRequest request) {
+
+        try {
+
+            User user = userService.login(request);
+
+            return ResponseEntity.ok(user);
+
+        } catch (RuntimeException e) {
+
+            return ResponseEntity
+                    .badRequest()
+                    .body(e.getMessage());
+        }
     }
 }
